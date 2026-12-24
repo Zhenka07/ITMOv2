@@ -1,5 +1,23 @@
 # Отчёт по практике 8: Telegram Mini App для 3x-ui VPN бота
 
+## Быстрые ссылки для проверки (репозиторий бота + UI + тесты)
+
+- **Репозиторий проекта (`3x-ui-telegram-bot`):** https://github.com/Zhenka07/3x-ui-telegram-bot
+- **Коммит с Mini App и тестами:** https://github.com/Zhenka07/3x-ui-telegram-bot/compare/e9370a2...91bb72c
+- **Интерактивный прототип (все 6 состояний):** [`prototype.html`](./prototype.html)
+- **Исходники фронтенда Mini App (`React + TypeScript + Vite + Tailwind`):** https://github.com/Zhenka07/3x-ui-telegram-bot/tree/main/webapp
+- **UI-библиотека компонентов (`Button`, `Card`, `Input`, `Label`, `Badge`, `Dialog`, `Select`, `Alert`):** https://github.com/Zhenka07/3x-ui-telegram-bot/tree/main/webapp/src/components/ui
+- **Единая тема и дизайн-токены (`CSS variables`):** https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/webapp/src/index.css
+- **Форма выдачи ключа, валидация и защита от double-submit (`IssueVpnDialog.tsx`):** https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/webapp/src/components/IssueVpnDialog.tsx
+- **Клиентские UI-тесты и E2E-тест (`Vitest + React Testing Library`, 7 тестов):** https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/webapp/src/__tests__/MiniApp.test.tsx
+- **Go HTTP API, живой `XUIStore`, Telegram auth и embed фронтенда:**
+  - HTTP API и SPA: https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/internal/webapp/server.go
+  - Живой стор `3x-ui`: https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/internal/webapp/xui_store.go
+  - Проверка `X-Telegram-Init-Data` (HMAC-SHA256): https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/internal/webapp/auth.go
+  - Go-тесты API, авторизации и `XUIStore`: https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/internal/webapp/server_test.go
+  - Локальный mock-сервер `3x-ui` с тестовыми данными и тестом: https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/internal/mockxui/server.go
+- **Инструкция запуска и продакшн-деплоя:** https://github.com/Zhenka07/3x-ui-telegram-bot/blob/main/webapp/README.md
+
 ## 1. Пользовательский сценарий
 
 Фронтенд представляет собой **Telegram Mini App** для управления VPN-доступом поверх проекта [`3x-ui-telegram-bot`](https://github.com/Zhenka07/3x-ui-telegram-bot) (реализация на Go с VLESS-Reality, QR-кодами и управлением клиентами из практик 4–5).
