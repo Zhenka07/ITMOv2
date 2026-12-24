@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Прототип 3x-ui VPN Telegram Mini App (Practice 08)</title>
+    <style>
+      :root {
+        --bg: #0a101f;
+        --card: #121b2f;
+        --secondary: #1e293b;
+        --border: #2a3952;
+        --primary: #2997ff;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --success: #34d399;
+        --danger: #f87171;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 20px 14px 48px;
+      }
+      .shell {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 6px;
+      }
+      .lead {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .tab {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--primary);
+        color: #061224;
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+      .preview-wrap {
+        display: grid;
+        grid-template-columns: minmax(320px, 390px) 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 820px) {
+        .preview-wrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      .phone {
+        width: 100%;
+        max-width: 390px;
+        min-height: 620px;
+        border: 2px solid var(--border);
+        border-radius: 24px;
+        background: var(--bg);
+        padding: 14px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      }
+      .notes {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .badge {
+        border-radius: 999px;
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        color: var(--success);
+        background: rgba(52, 211, 153, 0.12);
+      }
+      .badge-blue {
+        border-color: rgba(41, 151, 255, 0.35);
+        color: var(--primary);
+        background: rgba(41, 151, 255, 0.15);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .stat {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+        text-align: center;
+        font-size: 12px;
+      }
+      .btn {
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--primary);
+        color: #061224;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-outline {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+      .field {
+        margin-bottom: 10px;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 4px;
+        color: var(--muted);
+      }
+      .input {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+      .skeleton {
+        height: 88px;
+        border-radius: 12px;
+        background: linear-gradient(90deg, var(--card), #1a2640, var(--card));
+        margin-bottom: 10px;
+      }
+      .alert-err {
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        background: rgba(248, 113, 113, 0.14);
+        color: #fecaca;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 13px;
+      }
+      .qr-box {
+        width: 140px;
+        height: 140px;
+        margin: 10px auto;
+        background: #fff;
+        color: #000;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      code {
+        display: block;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 11px;
+        word-break: break-all;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <h1>Интерактивный прототип: 3x-ui VPN Telegram Mini App</h1>
+      <p class="lead">
+        Макет для мобильного viewport (390px) с переключением всех ключевых состояний сценария.
+      </p>
+
+      <div class="tabs" role="tablist" aria-label="Состояния прототипа">
+        <button class="tab" role="tab" aria-selected="true" data-screen="initial">1. Начальный экран</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="form">2. Ввод и валидация</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="loading">3. Загрузка (loading)</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="result">4. Результат (QR + VLESS)</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="empty">5. Пустой список (empty)</button>
+        <button class="tab" role="tab" aria-selected="false" data-screen="error">6. Ошибка + Retry</button>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="phone">
+          <div class="card">
+            <div class="row">
+              <strong>3x-ui VPN Mini App</strong>
+              <span class="badge">Xray Online</span>
+            </div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px">
+              eu-frankfurt-1 (185.10.20.30)
+            </div>
+            <div class="stats">
+              <div class="stat"><div style="color: var(--muted)">Xray</div><strong>1.8.24</strong></div>
+              <div class="stat"><div style="color: var(--muted)">CPU</div><strong>18%</strong></div>
+              <div class="stat"><div style="color: var(--muted)">RAM</div><strong>512/2048</strong></div>
+            </div>
+            <button class="btn" type="button">+ Выдать VPN ключ</button>
+          </div>
+
+          <section id="screen-initial" class="screen">
+            <div class="card">
+              <div class="row">
+                <strong>alice_phone</strong>
+                <span class="badge badge-blue">Активен</span>
+              </div>
+              <div style="font-size: 12px; color: var(--muted); margin: 6px 0">
+                VLESS-Reality-Main • Трафик: 5.0 GB / 50 ГБ • 30 дн.
+              </div>
+              <div class="row">
+                <button class="btn-outline" type="button">Ключ</button>
+                <button class="btn-outline" type="button">Пауза</button>
+                <button class="btn-outline" type="button">Сброс</button>
+                <button class="btn-outline" type="button">Удалить</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-form" class="screen hidden">
+            <div class="card">
+              <strong style="display: block; margin-bottom: 10px">Выдать новый VPN ключ</strong>
+              <div class="field">
+                <label>Inbound</label>
+                <input class="input" value="VLESS-Reality-Main (:443)" readonly />
+              </div>
+              <div class="field">
+                <label>Имя клиента (regex: a-zA-Z0-9_-)</label>
+                <input class="input" value="max_laptop" readonly />
+              </div>
+              <div class="field">
+                <label>Лимит трафика / Срок</label>
+                <input class="input" value="100 ГБ • 90 дней" readonly />
+              </div>
+              <button class="btn" type="button">Создать ключ</button>
+            </div>
+          </section>
+
+          <section id="screen-loading" class="screen hidden">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </section>
+
+          <section id="screen-result" class="screen hidden">
+            <div class="card">
+              <strong>Ключ для max_laptop готов</strong>
+              <div class="qr-box">QR VLESS</div>
+              <code>vless://99999999-9999-4999-8999-999999999999@185.10.20.30:443?type=tcp&security=reality#max_laptop</code>
+              <button class="btn" style="margin-top: 10px" type="button">Скопировать ссылку</button>
+            </div>
+          </section>
+
+          <section id="screen-empty" class="screen hidden">
+            <div class="card" style="text-align: center; padding: 28px 14px">
+              <strong>Клиенты не найдены</strong>
+              <p style="font-size: 12px; color: var(--muted)">
+                Выдайте первый VLESS-ключ, чтобы клиент появился в списке.
+              </p>
+              <button class="btn" type="button">Выдать ключ</button>
+            </div>
+          </section>
+
+          <section id="screen-error" class="screen hidden">
+            <div class="alert-err">
+              <strong>3x-ui panel unavailable (502)</strong>
+              <p style="margin: 6px 0 10px">Не удалось загрузить список клиентов с сервера.</p>
+              <button class="btn-outline" type="button">Повторить загрузку</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="notes">
+          <h2 style="margin-top: 0; font-size: 16px">Что было в прототипе и что доработано в коде</h2>
+          <ul>
+            <li><strong>Идея AI-прототипа:</strong> мобильный одноколоночный layout Telegram Mini App (360–448px), карточка статуса Xray + быстрая выдача VLESS-ключа и список клиентов.</li>
+            <li><strong>Ручные улучшения при переносе в React + shadcn/ui:</strong>
+              <ul>
+                <li>Добавлена строгая валидация имени клиента (`^[a-zA-Z0-9_-]{3,32}$`) как в Go-боте (`internal/bot/handlers_wizard.go`).</li>
+                <li>Добавлена защита от повторной отправки (`useRef` in-flight lock + `disabled` во время `POST`).</li>
+                <li>Подключена реальная генерация SVG QR-кода (`qrcode`) и реальный `vless://` builder (`internal/vless/builder.go`).</li>
+                <li>Добавлены ARIA-роли, `htmlFor`, `Escape` для диалогов и контрастные `:focus-visible` рамки.</li>
+              </ul>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      const tabs = document.querySelectorAll(".tab");
+      const screens = document.querySelectorAll(".screen");
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((item) => item.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+          const target = "screen-" + tab.dataset.screen;
+          screens.forEach((panel) => {
+            panel.classList.toggle("hidden", panel.id !== target);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
