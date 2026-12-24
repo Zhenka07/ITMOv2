@@ -30,8 +30,10 @@
 
 ## 4. Реализованная логика и доступность
 
-- **Go API (`internal/webapp/server.go`, `cmd/webapp/main.go`):**
-  - `GET /api/v1/health`, `GET /api/v1/status`, `GET /api/v1/inbounds`, `GET /api/v1/clients`, `POST /api/v1/clients`, `PATCH /api/v1/clients/{inboundId}/{email}/toggle`, `POST /api/v1/clients/{inboundId}/{email}/reset`, `DELETE /api/v1/clients/{inboundId}/{email}`.
+- **Go API и продакшн-встраивание (`3x-ui-telegram-bot`):**
+  - Фронтенд встраивается внутрь единого бинарника `./admin-bot` через `//go:embed all:dist` (`webapp/embed.go`).
+  - Реализованы маршруты `GET /api/v1/health`, `GET /api/v1/status`, `GET /api/v1/inbounds`, `GET /api/v1/clients`, `POST /api/v1/clients`, `PATCH /api/v1/clients/{inboundId}/{email}/toggle`, `POST /api/v1/clients/{inboundId}/{email}/reset`, `DELETE /api/v1/clients/{inboundId}/{email}`.
+  - Подключены: живой `XUIStore` (`internal/webapp/xui_store.go`), авторизация Telegram `X-Telegram-Init-Data` по HMAC-SHA256 и `ADMIN_IDS` (`internal/webapp/auth.go`), кнопка `📱 Открыть Mini App` в меню бота и локальный стенд `cmd/mockxui` с фейковыми данными (`internal/mockxui/server.go`).
 - **Доступность:**
   - Явные `<label htmlFor>` у каждого поля и фильтра;
   - Понятные сообщения об ошибках через `role="alert"` и `aria-invalid`;
@@ -40,16 +42,18 @@
 
 ## 5. Клиентские и интеграционные тесты
 
-Тесты находятся в `3x-ui-telegram-bot/webapp/src/__tests__/MiniApp.test.tsx` (Vitest + React Testing Library + `@testing-library/user-event`) и `3x-ui-telegram-bot/internal/webapp/server_test.go` (Go HTTP API):
+Тесты находятся в `3x-ui-telegram-bot/webapp/src/__tests__/MiniApp.test.tsx` (Vitest + React Testing Library + `@testing-library/user-event`), `3x-ui-telegram-bot/internal/webapp/server_test.go` и `3x-ui-telegram-bot/internal/mockxui/server_test.go`:
 
+- **Auth header:** проверка автоматической передачи `X-Telegram-Init-Data` в API-запросах.
 - **Loading / Empty / Error + Retry:** проверка скелетонов загрузки, пустого экрана, ошибки API (`502`) и повторного запроса по кнопке.
 - **Валидация формы:** проверка пустого email, запрещённых символов (`bad@user!`), отрицательного лимита трафика и закрытия диалога по `Escape` — `POST /api/v1/clients` не вызывается.
 - **Защита от double-submit:** двойной клик + повторный `Enter` при активном запросе вызывают ровно **1** `POST /api/v1/clients`, кнопка переходит в состояние `disabled` («Выпуск...»).
 - **E2E сценарий на клиенте:** выбор inbound -> ввод `max_laptop` -> выбор `100 ГБ` и `90 дн.` -> отправка -> появление диалога с `vless://...#max_laptop` -> появление клиента в списке -> удаление через диалог подтверждения.
+- **Go интеграция:** проверка `WithTelegramAuth` (HMAC `401`/`403`/`200`), `XUIStore` и `mockxui` против `xui.APIClient`.
 
 ### Зафиксированные результаты прогонов
 
-1. **Фронтенд тесты (`cd webapp && npm test`):** `Test Files 1 passed (1)`, `Tests 6 passed (6)` за `4.39s`.
-2. **Сборка TypeScript и Vite (`npm run build`):** успешная сборка (`dist/index.html`, `dist/assets/index-Bka4PJ-V.css`, `dist/assets/index-s-IEbmYc.js`) за `4.48s`.
-3. **Go тесты (`/usr/local/go/bin/go test -v ./internal/... ./cmd/webapp/...`):** все пакеты (`config`, `sshtunnel`, `storage`, `updater`, `vless`, `webapp`, `xui`) прошли без ошибок (`TestCreateToggleResetDeleteFlow` PASS).
-4. **Live smoke-check (`WEBAPP_DIST=webapp/dist PORT=8089 /usr/local/go/bin/go run ./cmd/webapp`):** проверены ответы `GET /api/v1/health` (`200 OK`), `GET /` (`200 OK`), `GET /api/v1/clients` и создание клиента `smoke_client` через `POST /api/v1/clients` с выдачей реального `vless://` URI.
+1. **Фронтенд тесты (`cd webapp && npm test`):** `Test Files 1 passed (1)`, `Tests 7 passed (7)` за `4.32s`.
+2. **Сборка TypeScript и Vite (`npm run build`):** успешная сборка (`dist/index.html`, CSS и JS бандлы) за `4.53s`.
+3. **Go тесты (`go test -count=1 -v ./internal/... ./cmd/...`):** все пакеты (`config`, `mockxui`, `sshtunnel`, `storage`, `updater`, `vless`, `webapp`, `xui`) прошли без ошибок.
+4. **Сборка единого бинарника и живой стенд:** собран `./admin-bot` (`13M`, `CGO_ENABLED=0`), а также запущена связка `cmd/mockxui` (`:2053`) + `cmd/webapp` (`:8080`) через `XUIStore`.
