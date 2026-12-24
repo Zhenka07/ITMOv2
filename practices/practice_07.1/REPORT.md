@@ -39,3 +39,5 @@
   ![Route command](./image%20copy.png)
 - Остановка повторного `/make_ai_review` на ноде `Skip Already Reviewed PR` (дедупликация через Data Table):
   ![Deduplication stop](./image%20copy%202.png)
+- Содержимое Data Table `reviewed_prs` с сохранённым `pr_id` для PR #5:
+  ![Data Table reviewed_prs](./image%20copy%203.png)
