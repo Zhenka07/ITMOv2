@@ -11,6 +11,10 @@
   - [`Practice 7.2 - GitHub Issues Triage.json`](./Practice%207.2%20-%20GitHub%20Issues%20Triage.json) — Workflow 1 (обработка открытых Issues)
   - [`Practice 7.2 - Issue Classifier Sub-workflow.json`](./Practice%207.2%20-%20Issue%20Classifier%20Sub-workflow.json) — Sub-workflow классификатора
   - [`Practice 7.2 - Weekly GitHub Stats.json`](./Practice%207.2%20-%20Weekly%20GitHub%20Stats.json) — сценарий еженедельной статистики
+  - [`Practice 7.2 - Auto-Fix Bug to Main.json`](./Practice%207.2%20-%20Auto-Fix%20Bug%20to%20Main.json) — сценарий на сверхрезультат (автофикс багов в `main`)
+- **Демонстрация сверхрезультата (от bug-report до мержа в `main`):**
+  - Bug Issue #10 (закрыт автоматически): https://github.com/Zhenka07/sample-python-project/issues/10
+  - Авто-сгенерированный PR #11 (ветка `autofix/issue-10` → смёрджен в `main`): https://github.com/Zhenka07/sample-python-project/pull/11
 
 ## Что реализовано
 
@@ -48,3 +52,11 @@
   ![Weekly stats execution](./image%20copy%203.png)
 - Data Table `weekly_stats` за две недели (`2026-W51` и `2026-W52`):
   ![Data Table weekly_stats](./image%20copy%204.png)
+
+### Задача на сверхрезультат: от bugreport-а до мержа в `main`
+- **`Filter Bug Label`:** срабатывает при получении лейбла `bug` (`action == "labeled"`) и защищается от дублей через Data Table `autofixed_bugs`.
+- **`Locate Buggy File`:** читает `main` ref и дерево файлов, модель `deepseek/deepseek-v4.1-flash-1017` выбирает целевой файл (`blog/views.py`), скачивает и декодирует его содержимое.
+- **`Generate And Push Fix`:** модель-кодер `anthropic/claude-sonnet-4.6` генерирует исправленный файл (`slug=slug.strip()`), создаёт ветку `autofix/issue-10`, коммитит изменение и открывает PR #11 в `main` (`Closes #10`).
+- **`Review And Merge Fix`:** скачивает diff PR #11, независимая модель-ревьювер `openai/gpt-5.4-mini` проверяет diff (`APPROVED, severity: none`), публикует ревью и при отсутствии серьёзных замечаний автоматически мёржит PR в `main` (`squash`), закрывая Issue #10, и сохраняет статус `merged` в `autofixed_bugs`.
+- Executions `Auto-Fix Bug to Main` (полный прогон `#40`, `14.623s`):
+  ![Auto-fix full execution](./image%20copy%206.png)

@@ -1,0 +1,1315 @@
+{
+  "name": "Practice 7.2 - Auto-Fix Bug to Main",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        },
+        "events": [
+          "issues"
+        ],
+        "options": {}
+      },
+      "id": "ea0e593c-96a5-4d47-aedb-d68956c342bc",
+      "name": "Bug Label Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "67a5098c-4ad8-4702-a63e-580d0a11d433",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "act-labeled",
+              "leftValue": "={{ $json.body.action }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "labeled"
+            },
+            {
+              "id": "lbl-bug",
+              "leftValue": "={{ $json.body.label?.name ?? '' }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "bug"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9a3223d2-f81d-4c03-81b9-cf5311308b8e",
+      "name": "Is Bug Labeled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "iid",
+              "name": "issue_id",
+              "type": "string",
+              "value": "={{ String($json.body.issue.id) }}"
+            },
+            {
+              "id": "inum",
+              "name": "issue_number",
+              "type": "number",
+              "value": "={{ $json.body.issue.number }}"
+            },
+            {
+              "id": "title",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $json.body.issue.title ?? '' }}"
+            },
+            {
+              "id": "body",
+              "name": "body",
+              "type": "string",
+              "value": "={{ $json.body.issue.body ?? '' }}"
+            },
+            {
+              "id": "branch",
+              "name": "branch_name",
+              "type": "string",
+              "value": "={{ 'autofix/issue-' + $json.body.issue.number }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d22be09c-b789-435c-8fe1-7e60add9eac1",
+      "name": "Normalize Bug",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "VfoKiPofPmWZ6AFR",
+          "cachedResultName": "autofixed_bugs"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ $json.issue_id }}"
+            }
+          ]
+        }
+      },
+      "id": "e72c2554-6769-4aeb-9336-80f0117e6c23",
+      "name": "Skip Already Auto-Fixed",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Zhenka07/sample-python-project/git/ref/heads/main",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc04fc9f-bb6e-45ca-9457-aaab89074991",
+      "name": "Get Main Branch Ref",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        128
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/Zhenka07/sample-python-project/git/trees/main?recursive=1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c134dc7d-9b6a-4579-8455-22c5e6ff4a57",
+      "name": "Get Repo Tree",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1024,
+        128
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const mainRef = $('Get Main Branch Ref').first().json;\nconst treeData = $('Get Repo Tree').first().json;\nconst files = (treeData.tree || [])\n  .filter(item => item.type === 'blob' && /\\.(py|html|css|txt|md)$/i.test(item.path))\n  .map(item => item.path);\n\nreturn [{\n  json: {\n    main_sha: mainRef.object?.sha ?? '',\n    files_list: files.join('\\n'),\n  },\n}];"
+      },
+      "id": "824fce8a-108f-4591-a77e-d790d3f7b3a6",
+      "name": "Filter Code Files",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Python/Django engineer. Pick the single file path from the repository file list below that most likely needs to be modified to fix the bug report.\n\nBug Title: {{ $('Normalize Bug').first().json.title }}\nBug Body: {{ $('Normalize Bug').first().json.body }}\n\nRepository Files:\n{{ $json.files_list }}\n\nReturn target_file as an exact path from the list above.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "50b6b6ff-6241-49e1-aa8b-cc53bda5fb89",
+      "name": "Select Target File",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1472,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "deepseek/deepseek-v4.1-flash-1017"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "24283496-f1b3-4c47-b17e-e1f47dd19bb3",
+      "name": "File Picker Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1488,
+        352
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "A2LQ0bUYZyw00KZM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"target_file\": \"blog/views.py\", \"reason\": \"Bug mentions post_detail view\" }"
+      },
+      "id": "5315c2e2-48d8-4909-94af-88f0be57a27e",
+      "name": "File Picker Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1616,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        },
+        "filePath": "={{ $json.output.target_file }}",
+        "asBinaryProperty": false,
+        "additionalParameters": {
+          "reference": "main"
+        }
+      },
+      "id": "65ab52b7-0b4d-4e13-ac61-40e9b80af7fd",
+      "name": "Get Target File",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1824,
+        128
+      ],
+      "webhookId": "ef64c026-c9d5-42a0-8798-9951882e8c2e",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst b64 = String(item.content || '').replace(/\\s+/g, '');\nconst content = Buffer.from(b64, 'base64').toString('utf8');\nreturn [{\n  json: {\n    target_file: $('Select Target File').first().json.output.target_file,\n    file_sha: item.sha,\n    file_content: content,\n  },\n}];"
+      },
+      "id": "e36c753e-d268-401f-a042-47089dca83f8",
+      "name": "Decode File Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior Python/Django developer. Fix the reported bug in the provided file with minimal, clean, production-safe changes.\n\nBug Title: {{ $('Normalize Bug').first().json.title }}\nBug Description: {{ $('Normalize Bug').first().json.body }}\nTarget File: {{ $json.target_file }}\n\nCurrent File Content:\n```python\n{{ $json.file_content }}\n```\n\nRules:\n- Return the COMPLETE updated file content in `updated_content` (do not use `...` placeholders).\n- Keep existing functionality intact and preserve style.\n- Set `can_fix` to false only if the bug cannot possibly be addressed in this file.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "395a3b81-da1d-4162-8eb1-fa38f7f491c0",
+      "name": "Generate Code Fix",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1328,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "anthropic/claude-sonnet-4.6"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "23d51805-e894-472d-b156-8f7e0fe34574",
+      "name": "Coder LLM Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        352
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "A2LQ0bUYZyw00KZM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"can_fix\": true, \"commit_message\": \"fix(blog): handle whitespace in slug\", \"pr_title\": \"Fix bug in blog/views.py\", \"pr_body\": \"Fixes the reported bug cleanly.\", \"updated_content\": \"full file text\" }"
+      },
+      "id": "37a260eb-1deb-406d-b370-923eb2eba0ae",
+      "name": "Fix Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "can-fix",
+              "leftValue": "={{ Boolean($json.output?.can_fix) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "changed",
+              "leftValue": "={{ ($json.output?.updated_content ?? '') !== $('Decode File Content').first().json.file_content }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "non-empty",
+              "leftValue": "={{ ($json.output?.updated_content ?? '').trim() }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b82d5e56-18f8-47e0-830a-322022d32303",
+      "name": "Is Fix Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1680,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/Zhenka07/sample-python-project/git/refs",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ref: 'refs/heads/' + $('Normalize Bug').first().json.branch_name, sha: $('Filter Code Files').first().json.main_sha }) }}",
+        "options": {}
+      },
+      "id": "21395f59-67ab-4cb1-899b-67309d3279b2",
+      "name": "Create Fix Branch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1904,
+        128
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        },
+        "filePath": "={{ $('Decode File Content').first().json.target_file }}",
+        "fileContent": "={{ $('Generate Code Fix').first().json.output.updated_content }}",
+        "commitMessage": "={{ $('Generate Code Fix').first().json.output.commit_message }}",
+        "additionalParameters": {
+          "branch": {
+            "branch": "={{ $('Normalize Bug').first().json.branch_name }}"
+          }
+        }
+      },
+      "id": "83024cf6-6b6c-4bd1-8343-b91b9e4b3ddf",
+      "name": "Commit Fixed File",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        128
+      ],
+      "webhookId": "77152f58-83c4-402b-a6f9-69e606516ba9",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "pullRequest",
+        "base": "main",
+        "head": "={{ $('Normalize Bug').first().json.branch_name }}",
+        "title": "={{ $('Generate Code Fix').first().json.output.pr_title }}",
+        "body": "={{ $('Generate Code Fix').first().json.output.pr_body + '\\n\\nCloses #' + $('Normalize Bug').first().json.issue_number }}",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        }
+      },
+      "id": "a002f688-03ef-441a-bf42-17b96a50cb21",
+      "name": "Create Fix PR",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2352,
+        128
+      ],
+      "webhookId": "d3947cbf-5a5c-49cb-bf86-5497788548aa",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "pullRequest",
+        "operation": "getDiff",
+        "pullRequestNumber": "={{ $json.number }}",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        }
+      },
+      "id": "c3e6d378-c6cc-426a-b4a0-87c82f6b868e",
+      "name": "Fetch Fix PR Diff",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1856,
+        224
+      ],
+      "webhookId": "f977ede6-6041-4712-aeb3-57156ca21700",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an independent strict senior Python code reviewer. Review the PR diff that fixes the bug below.\n\nBug Title: {{ $('Normalize Bug').first().json.title }}\nBug Body: {{ $('Normalize Bug').first().json.body }}\n\nPR Diff:\n{{ $json.diff ?? $json.data ?? JSON.stringify($json) }}\n\nCheck for:\n1. Syntax errors or broken imports\n2. Security vulnerabilities (SQLi, eval, hardcoded secrets)\n3. Regressions or unintended deletion of existing code\n4. Whether the diff actually fixes the reported bug\n\nSet `severity` to one of: none, minor, major, critical.\nSet `approved` to true ONLY if there are NO major or critical issues and the fix is safe to auto-merge to main.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "9802ca25-af11-4a6b-9ae5-3d21757b0e4f",
+      "name": "AI Code Reviewer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2080,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "openai/gpt-5.4-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "860b0b40-e041-431c-8cca-dc2e9b275341",
+      "name": "Reviewer LLM Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2096,
+        448
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "A2LQ0bUYZyw00KZM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{ \"approved\": true, \"severity\": \"none\", \"review_comment\": \"Fix cleanly resolves the bug with no regressions.\" }"
+      },
+      "id": "75fac6e7-89ac-4557-9774-a66f002435c9",
+      "name": "Review Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2224,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "review",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        },
+        "pullRequestNumber": "={{ $('Create Fix PR').first().json.number }}",
+        "event": "comment",
+        "body": "={{ '**Auto-Fix AI Review (' + ($json.output?.approved ? 'APPROVED' : 'CHANGES REQUESTED') + ', severity: ' + ($json.output?.severity ?? 'unknown') + ')**\\n\\n' + ($json.output?.review_comment ?? '') }}",
+        "additionalFields": {}
+      },
+      "id": "6adeffbe-c882-4872-bbcb-167cdd782db4",
+      "name": "Post Review On Fix PR",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2432,
+        224
+      ],
+      "webhookId": "5d5fd007-9188-4ba3-aac8-158a88cf7a2e",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "rev-approved",
+              "leftValue": "={{ Boolean($('AI Code Reviewer').first().json.output?.approved) }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "not-major",
+              "leftValue": "={{ $('AI Code Reviewer').first().json.output?.severity ?? 'critical' }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "rightValue": "major"
+            },
+            {
+              "id": "not-critical",
+              "leftValue": "={{ $('AI Code Reviewer').first().json.output?.severity ?? 'critical' }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "rightValue": "critical"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d1cc83c1-1ab4-4888-b3f7-0e28ebe52262",
+      "name": "Is Review Clean?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2656,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "pullRequest",
+        "operation": "merge",
+        "pullRequestNumber": "={{ $('Create Fix PR').first().json.number }}",
+        "mergeMethod": "squash",
+        "commitTitle": "={{ 'Auto-fix #' + $('Normalize Bug').first().json.issue_number + ': ' + $('Create Fix PR').first().json.title }}",
+        "commitMessage": "={{ 'Auto-merged after passing AI code review. Closes #' + $('Normalize Bug').first().json.issue_number }}",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        }
+      },
+      "id": "675bd0b5-717c-4ca8-8b9a-e35f955808d4",
+      "name": "Merge Fix PR",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        2880,
+        128
+      ],
+      "webhookId": "f44941fb-98a6-43c7-a360-0591def193da",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        },
+        "issueNumber": "={{ $('Normalize Bug').first().json.issue_number }}",
+        "body": "={{ 'Авто-фикс сформирован в ветке `' + $('Normalize Bug').first().json.branch_name + '`, прошёл независимое AI-ревью без серьёзных замечаний и автоматически смёрджен в `main` (PR #' + $('Create Fix PR').first().json.number + ').' }}"
+      },
+      "id": "16a12e64-4eaf-4203-9223-12dc53d78e39",
+      "name": "Comment Issue Merged",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        3104,
+        128
+      ],
+      "webhookId": "69100fa1-61f5-42de-9ed5-1c16d08c8483",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "VfoKiPofPmWZ6AFR",
+          "cachedResultName": "autofixed_bugs"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ $('Normalize Bug').first().json.issue_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "issue_id": "={{ $('Normalize Bug').first().json.issue_id }}",
+            "issue_number": "={{ $('Normalize Bug').first().json.issue_number }}",
+            "branch_name": "={{ $('Normalize Bug').first().json.branch_name }}",
+            "pr_number": "={{ $('Create Fix PR').first().json.number }}",
+            "status": "={{ $('Merge Fix PR').isExecuted ? 'merged' : 'review_rejected' }}",
+            "fixed_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "issue_id",
+              "displayName": "issue_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "issue_number",
+              "displayName": "issue_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "branch_name",
+              "displayName": "branch_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pr_number",
+              "displayName": "pr_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fixed_at",
+              "displayName": "fixed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4586a808-0124-4ec5-9094-5173eb89f638",
+      "name": "Save Auto-Fixed Bug",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3328,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Zhenka07"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "list",
+          "value": "sample-python-project"
+        },
+        "issueNumber": "={{ $('Normalize Bug').first().json.issue_number }}",
+        "body": "={{ 'Авто-фикс сформирован в PR #' + $('Create Fix PR').first().json.number + ', но AI-ревью выявило замечания (`' + ($('AI Code Reviewer').first().json.output?.severity ?? 'unknown') + '`). Автоматический мерж отменён.' }}"
+      },
+      "id": "7e218be5-f163-4d8d-b1b0-fff3654c6372",
+      "name": "Comment Issue Needs Human",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        3104,
+        320
+      ],
+      "webhookId": "e650ba99-5530-426f-a1cf-642e1b2137ad",
+      "credentials": {
+        "githubApi": {
+          "id": "LfnRp8rInTHqrYyK",
+          "name": "GitHub account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Bug Label Trigger": {
+      "main": [
+        [
+          {
+            "node": "Is Bug Labeled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Bug Labeled?": {
+      "main": [
+        [
+          {
+            "node": "Normalize Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Bug": {
+      "main": [
+        [
+          {
+            "node": "Skip Already Auto-Fixed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Already Auto-Fixed": {
+      "main": [
+        [
+          {
+            "node": "Get Main Branch Ref",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Main Branch Ref": {
+      "main": [
+        [
+          {
+            "node": "Get Repo Tree",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Repo Tree": {
+      "main": [
+        [
+          {
+            "node": "Filter Code Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Code Files": {
+      "main": [
+        [
+          {
+            "node": "Select Target File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Target File": {
+      "main": [
+        [
+          {
+            "node": "Get Target File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Picker Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Select Target File",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File Picker Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Select Target File",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Target File": {
+      "main": [
+        [
+          {
+            "node": "Decode File Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decode File Content": {
+      "main": [
+        [
+          {
+            "node": "Generate Code Fix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Code Fix": {
+      "main": [
+        [
+          {
+            "node": "Is Fix Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Coder LLM Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Code Fix",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Generate Code Fix",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Fix Ready?": {
+      "main": [
+        [
+          {
+            "node": "Create Fix Branch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Fix Branch": {
+      "main": [
+        [
+          {
+            "node": "Commit Fixed File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Commit Fixed File": {
+      "main": [
+        [
+          {
+            "node": "Create Fix PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Fix PR": {
+      "main": [
+        [
+          {
+            "node": "Fetch Fix PR Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Fix PR Diff": {
+      "main": [
+        [
+          {
+            "node": "AI Code Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Code Reviewer": {
+      "main": [
+        [
+          {
+            "node": "Post Review On Fix PR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer LLM Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Code Reviewer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Code Reviewer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Review On Fix PR": {
+      "main": [
+        [
+          {
+            "node": "Is Review Clean?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Review Clean?": {
+      "main": [
+        [
+          {
+            "node": "Merge Fix PR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Comment Issue Needs Human",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Fix PR": {
+      "main": [
+        [
+          {
+            "node": "Comment Issue Merged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comment Issue Merged": {
+      "main": [
+        [
+          {
+            "node": "Save Auto-Fixed Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comment Issue Needs Human": {
+      "main": [
+        [
+          {
+            "node": "Save Auto-Fixed Bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "2b1b67d6-2e18-4e55-abf7-4e902322d801",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "881f0a84b3b1d6deb97c0ba4fcd295f776222c7bc0896f788135264fd1e91950"
+  },
+  "nodeGroups": [
+    {
+      "id": "2bb99fc5-3d0a-4b46-8caf-a035bca789ee",
+      "name": "Filter Bug Label",
+      "nodeIds": [
+        "9a3223d2-f81d-4c03-81b9-cf5311308b8e",
+        "d22be09c-b789-435c-8fe1-7e60add9eac1",
+        "e72c2554-6769-4aeb-9336-80f0117e6c23"
+      ],
+      "description": "Triggers when an issue receives the bug label and skips issues already in autofixed_bugs"
+    },
+    {
+      "id": "47b66667-8124-4b81-9ab6-e11794121858",
+      "name": "Locate Buggy File",
+      "nodeIds": [
+        "dc04fc9f-bb6e-45ca-9457-aaab89074991",
+        "c134dc7d-9b6a-4579-8455-22c5e6ff4a57",
+        "824fce8a-108f-4591-a77e-d790d3f7b3a6",
+        "50b6b6ff-6241-49e1-aa8b-cc53bda5fb89",
+        "24283496-f1b3-4c47-b17e-e1f47dd19bb3",
+        "5315c2e2-48d8-4909-94af-88f0be57a27e",
+        "65ab52b7-0b4d-4e13-ac61-40e9b80af7fd",
+        "e36c753e-d268-401f-a042-47089dca83f8"
+      ],
+      "description": "Reads repo file list from main, picks the relevant file via LLM, and decodes its source code"
+    },
+    {
+      "id": "98b5233d-4217-481a-8128-ebeab59ac8a5",
+      "name": "Generate And Push Fix",
+      "nodeIds": [
+        "395a3b81-da1d-4162-8eb1-fa38f7f491c0",
+        "23d51805-e894-472d-b156-8f7e0fe34574",
+        "37a260eb-1deb-406d-b370-923eb2eba0ae",
+        "b82d5e56-18f8-47e0-830a-322022d32303",
+        "21395f59-67ab-4cb1-899b-67309d3279b2",
+        "83024cf6-6b6c-4bd1-8343-b91b9e4b3ddf",
+        "a002f688-03ef-441a-bf42-17b96a50cb21"
+      ],
+      "description": "Generates code fix with Claude Sonnet, creates autofix branch, commits fix, and opens PR"
+    },
+    {
+      "id": "84965ef2-9cfd-448f-80a2-14d15be2b13a",
+      "name": "Review And Merge Fix",
+      "nodeIds": [
+        "c3e6d378-c6cc-426a-b4a0-87c82f6b868e",
+        "9802ca25-af11-4a6b-9ae5-3d21757b0e4f",
+        "860b0b40-e041-431c-8cca-dc2e9b275341",
+        "75fac6e7-89ac-4557-9774-a66f002435c9",
+        "6adeffbe-c882-4872-bbcb-167cdd782db4",
+        "d1cc83c1-1ab4-4888-b3f7-0e28ebe52262",
+        "675bd0b5-717c-4ca8-8b9a-e35f955808d4",
+        "16a12e64-4eaf-4203-9223-12dc53d78e39",
+        "7e218be5-f163-4d8d-b1b0-fff3654c6372",
+        "4586a808-0124-4ec5-9094-5173eb89f638"
+      ],
+      "description": "Reviews PR diff with GPT-5.4 Mini, merges to main when clean, comments issue, saves state"
+    }
+  ],
+  "id": "IZcrFfKtI6BCjgoF",
+  "tags": []
+}
